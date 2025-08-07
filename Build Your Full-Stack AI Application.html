@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Capstone Guide - GCP AI Application</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals -->
+    <!-- Application Structure Plan: A thematic, interactive dashboard. The user first sees the project goal (Hero), then the overall architecture (Blueprint). They then make a key choice (Choose Path), which filters the content for the main interactive element: a stage-by-stage project lifecycle explorer. This is followed by sections reinforcing key takeaways (Cost/Performance) and providing help (Troubleshooting). This non-linear, choice-driven structure is better for usability than a long document, as it allows students to focus only on the information relevant to their chosen path and current task, reducing cognitive load. -->
+    <!-- Visualization & Content Choices: 
+        - Project Goal (Inform): Large text + Unicode icons. Justification: High impact, quick communication. Method: HTML.
+        - Architecture (Organize): Flowchart diagram. Justification: Visualizes connections between components. Method: Structured HTML/CSS with Tailwind (NO SVG/Mermaid).
+        - Path Comparison (Compare): Side-by-side cards. Justification: Clear, direct comparison to aid user choice. Interaction: Buttons to set the application's state. Method: HTML/JS.
+        - Project Lifecycle (Change/Organize): Interactive timeline. Justification: Breaks the project into manageable steps. Interaction: Clicking a stage updates the main content view. Method: HTML/JS.
+        - Cost Breakdown (Inform): Donut Chart. Justification: Shows proportion of budget vs. safety net. Library: Chart.js (Canvas).
+        - Troubleshooting (Organize): Accordion. Justification: Hides complexity, easy to scan for a specific problem. Method: HTML/JS.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #F7F7F7; }
+        .path-card { transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out; }
+        .path-card:hover { transform: translateY(-5px); }
+        .path-card.selected { transform: translateY(-5px); box-shadow: 0 0 0 4px var(--tw-shadow-color); }
+        .stage-btn { transition: background-color 0.2s, color 0.2s; }
+        .stage-btn.active { background-color: #334155; color: white; }
+        .accordion-content { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; }
+        .chart-container { position: relative; width: 100%; max-width: 400px; margin-left: auto; margin-right: auto; height: 300px; max-height: 350px; }
+        @media (min-width: 768px) { .chart-container { height: 350px; } }
+    </style>
+</head>
+<body class="text-slate-700">
+
+    <div class="container mx-auto p-4 sm:p-6 md:p-8 max-w-6xl">
+
+        <header class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-black text-slate-800">Build Your Full-Stack AI Application</h1>
+            <p class="text-lg text-slate-500 mt-2">An interactive guide to your Module 12 Capstone project.</p>
+        </header>
+
+        <section id="blueprint" class="mb-12 bg-white p-8 rounded-xl shadow-lg">
+            <h2 class="text-3xl font-bold text-center mb-2 text-slate-800">Project Blueprint</h2>
+            <p class="text-center text-slate-500 mb-8">This is what you'll build: a user interface that securely communicates with your powerful Google Cloud AI models.</p>
+            <div class="flex flex-col md:flex-row items-center justify-center space-y-4 md:space-y-0 md:space-x-4 text-center">
+                <div class="p-4 bg-blue-50 rounded-lg border-2 border-blue-200 w-full md:w-auto">
+                    <p class="font-bold text-blue-800">Your Web App UI</p>
+                    <p class="text-sm text-blue-600">(Streamlit or Firebase)</p>
+                </div>
+                <div class="text-2xl font-bold text-slate-400">→</div>
+                <div class="p-4 bg-green-50 rounded-lg border-2 border-green-200 w-full md:w-auto">
+                    <p class="font-bold text-green-800">Secure Backend</p>
+                    <p class="text-sm text-green-600">(Cloud Run or Functions)</p>
+                </div>
+                <div class="text-2xl font-bold text-slate-400">→</div>
+                <div class="p-4 bg-slate-100 rounded-lg border-2 border-slate-200 w-full md:w-auto">
+                    <p class="font-bold text-slate-800">GCP APIs</p>
+                    <p class="text-sm text-slate-600">🧠 Vertex AI LLM</p>
+                    <p class="text-sm text-slate-600">📈 BigQuery ML</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="path-selection" class="mb-12">
+             <h2 class="text-3xl font-bold text-center mb-2 text-slate-800">1. Choose Your Path</h2>
+             <p class="text-center text-slate-500 mb-8">Select a path to tailor the guide content below. Both paths lead to the same great result.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div id="path-a-card" class="path-card bg-white p-6 rounded-xl shadow-md cursor-pointer border-4 border-transparent shadow-blue-500/20" data-path="A">
+                    <h3 class="text-2xl font-bold text-blue-600">Path A: The Low-Code Route</h3>
+                    <p class="mt-2 mb-4 text-slate-600">Ideal for those comfortable with Python and the command line. Offers maximum flexibility and a great intro to containers.</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="bg-blue-100 text-blue-800 text-sm font-medium px-2.5 py-0.5 rounded">🐍 Streamlit</span>
+                        <span class="bg-blue-100 text-blue-800 text-sm font-medium px-2.5 py-0.5 rounded">📦 Docker</span>
+                        <span class="bg-blue-100 text-blue-800 text-sm font-medium px-2.5 py-0.5 rounded">☁️ Cloud Run</span>
+                    </div>
+                </div>
+                <div id="path-b-card" class="path-card bg-white p-6 rounded-xl shadow-md cursor-pointer border-4 border-transparent shadow-teal-500/20" data-path="B">
+                    <h3 class="text-2xl font-bold text-teal-600">Path B: The No-Code Route</h3>
+                    <p class="mt-2 mb-4 text-slate-600">Perfect for those who prefer a visual, AI-assisted development experience without writing much code.</p>
+                     <div class="flex flex-wrap gap-2">
+                        <span class="bg-teal-100 text-teal-800 text-sm font-medium px-2.5 py-0.5 rounded">🔥 Firebase Studio</span>
+                        <span class="bg-teal-100 text-teal-800 text-sm font-medium px-2.5 py-0.5 rounded">🤖 AI-Generated JS</span>
+                        <span class="bg-teal-100 text-teal-800 text-sm font-medium px-2.5 py-0.5 rounded">🌐 Hosting & Functions</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="lifecycle" class="mb-12">
+            <h2 class="text-3xl font-bold text-center mb-2 text-slate-800">2. Follow the Project Lifecycle</h2>
+            <p class="text-center text-slate-500 mb-8">Click through the stages to see the key steps and code for your selected path.</p>
+            <div class="bg-white p-4 rounded-xl shadow-lg">
+                <div id="stage-buttons" class="flex flex-wrap justify-center gap-2 mb-4">
+                    <button class="stage-btn font-semibold py-2 px-4 rounded-lg bg-slate-200 text-slate-600" data-stage="1">1. Groundwork</button>
+                    <button class="stage-btn font-semibold py-2 px-4 rounded-lg bg-slate-200 text-slate-600" data-stage="2">2. API Credentials</button>
+                    <button class="stage-btn font-semibold py-2 px-4 rounded-lg bg-slate-200 text-slate-600" data-stage="3">3. Build</button>
+                    <button class="stage-btn font-semibold py-2 px-4 rounded-lg bg-slate-200 text-slate-600" data-stage="4">4. Test & Deploy</button>
+                    <button class="stage-btn font-semibold py-2 px-4 rounded-lg bg-slate-200 text-slate-600" data-stage="5">5. Cleanup</button>
+                </div>
+                <div id="stage-content" class="p-6 bg-slate-50 rounded-lg min-h-[300px]">
+                    <h3 id="content-title" class="text-2xl font-bold mb-4 text-slate-800"></h3>
+                    <div id="content-body" class="prose max-w-none text-slate-600"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="key-concepts" class="mb-12">
+             <h2 class="text-3xl font-bold text-center mb-8 text-slate-800">Key Concepts & Safeguards</h2>
+             <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white p-8 rounded-xl shadow-lg text-center">
+                    <h3 class="text-2xl font-bold text-slate-800 mb-4">Your Financial Safety Net</h3>
+                    <p class="text-slate-500 mb-6">The $1 budget alert is your most important safeguard. It notifies you via email if costs approach your limit, preventing surprises.</p>
+                    <div class="chart-container">
+                        <canvas id="costChart"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white p-8 rounded-xl shadow-lg text-center flex flex-col justify-center">
+                    <h3 class="text-2xl font-bold text-slate-800 mb-4">The Magic of "Scale to Zero"</h3>
+                    <p class="text-slate-500 mb-6">Your app will only run (and cost money) when it's being used. When idle, it scales down to zero instances, thanks to the <code>min-instances=0</code> setting.</p>
+                    <p class="text-9xl font-black text-red-500">0</p>
+                    <p class="font-semibold text-lg text-slate-600">Active Instances When Idle</p>
+                </div>
+             </div>
+        </section>
+
+        <section id="troubleshooting">
+            <h2 class="text-3xl font-bold text-center mb-8 text-slate-800">Troubleshooting Hub</h2>
+            <div id="accordion" class="space-y-2">
+                <!-- Accordion items will be injected here by JS -->
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        const appState = {
+            path: 'A',
+            stage: 1
+        };
+
+        const contentData = {
+            A: {
+                1: {
+                    title: "Groundwork for Streamlit",
+                    body: `
+                        <p>This stage is about preparing your local machine. You'll install the necessary tools and set up a dedicated, clean environment for your Python project to avoid conflicts.</p>
+                        <ul>
+                            <li><strong>Install Google Cloud CLI:</strong> Your main tool for interacting with GCP.</li>
+                            <li><strong>Setup Python & venv:</strong> Create an isolated environment for your app's dependencies.</li>
+                            <li><strong>Set $1 Budget Alert:</strong> A critical safety net to prevent unexpected costs.</li>
+                        </ul>
+                        <p class="mt-4 font-semibold">Key Command:</p>
+                        <pre class="bg-slate-800 text-white p-3 rounded-md text-sm"><code>python3 -m venv .venv\nsource .venv/bin/activate</code></pre>
+                    `
+                },
+                2: {
+                    title: "Gathering API Credentials",
+                    body: `
+                        <p>Before you can code, you need the "addresses" and "keys" for your AI models. This involves finding the specific URLs and understanding the data format (payload) each API expects.</p>
+                        <ul>
+                            <li><strong>Vertex AI LLM:</strong> Find your Endpoint ID, Project ID, and Region to construct the REST URL.</li>
+                            <li><strong>BigQuery ML:</strong> Find your Project ID, Dataset ID, and Model Name to construct the <code>ML.PREDICT</code> SQL query.</li>
+                        </ul>
+                        <p class="mt-4 font-semibold">Key Takeaway:</p>
+                        <p>You'll use Google Cloud client libraries in Python, which handle authentication automatically when deployed, so you don't need to manage secret keys in your code.</p>
+                    `
+                },
+                3: {
+                    title: "Build with Streamlit & Python",
+                    body: `
+                        <p>This is the core coding phase. You'll write a Python script using the Streamlit library to create the user interface and make calls to your GCP models.</p>
+                        <ul>
+                            <li><strong>Install Libraries:</strong> Use <code>pip</code> to install <code>streamlit</code>, <code>google-cloud-aiplatform</code>, and <code>google-cloud-bigquery</code>.</li>
+                            <li><strong>Write app.py:</strong> Create the UI with Streamlit components (e.g., <code>st.text_area</code>, <code>st.button</code>) and write Python functions to call the Vertex AI and BigQuery APIs.</li>
+                            <li><strong>Create Manifests:</strong> Generate a <code>requirements.txt</code> file and write a <code>Dockerfile</code> to package your application for deployment.</li>
+                        </ul>
+                         <p class="mt-4 font-semibold">Key Concept:</p>
+                         <p>The <strong>Dockerfile</strong> is a blueprint that tells Cloud Run exactly how to build and run your application in a standardized container.</p>
+                    `
+                },
+                4: {
+                    title: "Deploy to Cloud Run",
+                    body: `
+                        <p>With your code and configuration ready, you'll deploy your application to Cloud Run, Google's serverless platform for containers, using a single command.</p>
+                        <ul>
+                            <li><strong>Use <code>gcloud run deploy</code>:</strong> This command builds your container from the Dockerfile, uploads it, and starts your service.</li>
+                            <li><strong>Set Environment Variables:</strong> Securely pass your Project ID and Endpoint IDs to the running application using the <code>--set-env-vars</code> flag.</li>
+                            <li><strong>Enable "Scale to Zero":</strong> The <code>--min-instances=0</code> flag is the key to staying in the free tier.</li>
+                        </ul>
+                        <p class="mt-4 font-semibold">Key Command:</p>
+                        <pre class="bg-slate-800 text-white p-3 rounded-md text-sm"><code>gcloud run deploy capstone-ui --source . --min-instances=0 ...</code></pre>
+                    `
+                },
+                5: {
+                    title: "Cleanup for Cloud Run",
+                    body: `
+                        <p>To prevent any future costs after the lab, you must decommission the resources you created. This is a critical final step.</p>
+                        <ul>
+                            <li><strong>Delete the Cloud Run Service:</strong> This is the most important step. It stops the service completely.</li>
+                            <li><strong>Delete the Container Image:</strong> Clean up the container image stored in Artifact Registry.</li>
+                        </ul>
+                        <p class="mt-4 font-semibold">Key Command:</p>
+                        <pre class="bg-slate-800 text-white p-3 rounded-md text-sm"><code>gcloud run services delete capstone-ui --region us-central1</code></pre>
+                    `
+                },
+            },
+            B: {
+                1: {
+                    title: "Groundwork for Firebase",
+                    body: `
+                        <p>This stage is about preparing your project for Firebase and setting up the local tools. Firebase is Google's app development platform that simplifies many backend tasks.</p>
+                        <ul>
+                            <li><strong>Enable Firebase on Project:</strong> Connect Firebase to your existing GCP project.</li>
+                            <li><strong>Install Firebase CLI:</strong> Your main tool for managing and deploying Firebase projects.</li>
+                            <li><strong>Set $1 Budget Alert:</strong> A critical safety net to prevent unexpected costs.</li>
+                        </ul>
+                        <p class="mt-4 font-semibold">Key Command:</p>
+                        <pre class="bg-slate-800 text-white p-3 rounded-md text-sm"><code>npm install -g firebase-tools\nfirebase init</code></pre>
+                    `
+                },
+                2: {
+                    title: "Gathering API Credentials",
+                    body: `
+                        <p>Just like in Path A, you need the "addresses" for your AI models. The key difference is where you'll store them.</p>
+                        <ul>
+                            <li><strong>Vertex AI & BigQuery ML Details:</strong> Find the same IDs (Project, Region, Endpoint, Dataset).</li>
+                            <li><strong>Store as Environment Variables:</strong> Instead of passing them in a deploy command, you'll set them securely using the Firebase CLI. These are then accessible in your backend Cloud Function.</li>
+                        </ul>
+                        <p class="mt-4 font-semibold">Key Command:</p>
+                        <pre class="bg-slate-800 text-white p-3 rounded-md text-sm"><code>firebase functions:config:set region="..." llm_endpoint_id="..."</code></pre>
+                    `
+                },
+                3: {
+                    title: "Build with Firebase Studio",
+                    body: `
+                        <p>This is the AI-assisted construction phase. You'll use Firebase Studio's visual interface and AI prompts to generate your frontend and backend code.</p>
+                        <ul>
+                            <li><strong>Generate Cloud Function:</strong> Use an AI prompt to create a secure, serverless Node.js backend function. This function will receive requests from your UI and make the authenticated calls to Vertex AI and BigQuery.</li>
+                            <li><strong>Generate UI:</strong> Use another AI prompt to generate the <code>index.html</code> file with a form and the necessary JavaScript <code>fetch</code> code to call your new Cloud Function.</li>
+                        </ul>
+                        <p class="mt-4 font-semibold">Key Concept:</p>
+                        <p>The <strong>Cloud Function</strong> acts as a secure intermediary. The browser calls your function, and the function (which runs securely on Google's servers) calls the GCP APIs.</p>
+                    `
+                },
+                4: {
+                    title: "Deploy to Firebase",
+                    body: `
+                        <p>Firebase makes deployment incredibly simple. A single command will deploy both your static website (Hosting) and your backend logic (Functions).</p>
+                        <ul>
+                            <li><strong>Use <code>firebase deploy</code>:</strong> This command intelligently deploys all the components of your application.</li>
+                            <li><strong>Automatic Scaling:</strong> Firebase Hosting and Cloud Functions both have generous free tiers and scale automatically, including scaling to zero.</li>
+                        </ul>
+                        <p class="mt-4 font-semibold">Key Command:</p>
+                        <pre class="bg-slate-800 text-white p-3 rounded-md text-sm"><code>firebase deploy</code></pre>
+                    `
+                },
+                5: {
+                    title: "Cleanup for Firebase",
+                    body: `
+                        <p>To prevent any future costs, you must ensure your project is on the no-cost plan. This is a critical final step.</p>
+                        <ul>
+                            <li><strong>Downgrade to Spark Plan:</strong> The safest way to ensure zero cost is to switch your Firebase project back to the "Spark" (free) plan. This disables any features that exceed the free tier.</li>
+                        </ul>
+                        <p class="mt-4 font-semibold">Key Action:</p>
+                        <p>In the Firebase Console, go to <strong>Project settings > Usage and billing</strong> and select the free <strong>Spark</strong> plan.</p>
+                    `
+                },
+            }
+        };
+
+        const troubleshootingData = [
+            { title: "CORS Policy Error (Path B)", content: "This browser security feature means your backend Cloud Function isn't configured to accept requests from your website. Ensure your <code>functions/index.js</code> file correctly uses the <code>cors</code> middleware, wrapping your main logic inside the <code>cors(req, res, async () => { ... });</code> call." },
+            { title: "401 Unauthorized / Login Required", content: "The API request is missing a valid authentication token, usually when testing with <code>cURL</code>. Your token may have expired (they last one hour). Generate a new one with <code>TOKEN=$(gcloud auth print-access-token)</code>." },
+            { title: "403 Forbidden / Permission Denied", content: "The identity making the API call (your user or a service account) lacks the necessary IAM roles. Go to the IAM page in the GCP Console and grant the <code>Vertex AI User</code> and <code>BigQuery User</code> roles to the principal." },
+            { title: "Slow First Visit (Cold Start)", content: "This is expected for Path A. The <code>min-instances=0</code> setting means the app must start a new container for the first request. This is the trade-off for staying within the free tier. Subsequent requests will be fast." },
+            { title: "<code>firebase deploy</code> Fails", content: "The user running the command likely lacks permission. In the GCP Console's IAM page, ensure your user account has the <code>Firebase Admin</code> and <code>Service Account User</code> roles." }
+        ];
+
+        function updateContent() {
+            const content = contentData[appState.path][appState.stage];
+            document.getElementById('content-title').textContent = content.title;
+            document.getElementById('content-body').innerHTML = content.body;
+
+            document.querySelectorAll('.stage-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.stage == appState.stage);
+            });
+        }
+
+        function selectPath(path) {
+            appState.path = path;
+            const pathACard = document.getElementById('path-a-card');
+            const pathBCard = document.getElementById('path-b-card');
+            
+            pathACard.classList.toggle('selected', path === 'A');
+            pathBCard.classList.toggle('selected', path === 'B');
+
+            pathACard.style.boxShadow = path === 'A' ? '0 0 0 4px #3b82f6' : '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)';
+            pathBCard.style.boxShadow = path === 'B' ? '0 0 0 4px #0d9488' : '0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)';
+
+            updateContent();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.path-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    selectPath(card.dataset.path);
+                });
+            });
+
+            document.querySelectorAll('.stage-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    appState.stage = btn.dataset.stage;
+                    updateContent();
+                });
+            });
+
+            const accordionContainer = document.getElementById('accordion');
+            troubleshootingData.forEach(item => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'bg-white rounded-lg shadow-md';
+                wrapper.innerHTML = `
+                    <button class="accordion-header w-full text-left p-4 font-semibold flex justify-between items-center">
+                        <span>${item.title}</span>
+                        <span class="transform transition-transform duration-300">▼</span>
+                    </button>
+                    <div class="accordion-content px-4 pb-4 text-slate-600">
+                        <p>${item.content}</p>
+                    </div>
+                `;
+                accordionContainer.appendChild(wrapper);
+            });
+            
+            document.querySelectorAll('.accordion-header').forEach(button => {
+                button.addEventListener('click', () => {
+                    const content = button.nextElementSibling;
+                    const icon = button.querySelector('span:last-child');
+                    if (content.style.maxHeight) {
+                        content.style.maxHeight = null;
+                        icon.style.transform = 'rotate(0deg)';
+                    } else {
+                        document.querySelectorAll('.accordion-content').forEach(c => c.style.maxHeight = null);
+                        document.querySelectorAll('.accordion-header span:last-child').forEach(i => i.style.transform = 'rotate(0deg)');
+                        content.style.maxHeight = content.scrollHeight + "px";
+                        icon.style.transform = 'rotate(180deg)';
+                    }
+                });
+            });
+
+            const ctx = document.getElementById('costChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Free Tier & Safety Margin', 'Your $1 Budget'],
+                    datasets: [{
+                        data: [99, 1],
+                        backgroundColor: ['#4ade80', '#f87171'],
+                        borderColor: '#F7F7F7',
+                        borderWidth: 4,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                title: (tooltipItems) => tooltipItems[0].label
+                            }
+                        }
+                    }
+                }
+            });
+
+            selectPath('A');
+            updateContent();
+        });
+    </script>
+</body>
+</html>
